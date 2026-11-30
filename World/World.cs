@@ -1,72 +1,86 @@
 ﻿public class World : IDisposable
 {
-    private List<MonoBehaviour> _behaviours = new();
-    private GameContext _gameContext;
-    public List<Renderable> Renderables = new();
-    public Camera Camera = new Camera();
-    
-
-    private Quad? quad; //FLAG TEMP
+    private readonly GameContext _gameContext;
+    private readonly List<MonoBehaviour> _behaviours = new List<MonoBehaviour>(); // abstract monobehaviour
+    private readonly List<Object> _objects = new List<Object>(); // abstract object : monobehaviour
+    public IReadOnlyList<Object> Objects => _objects;
 
     public World(GameContext context)
     {
         _gameContext = context;
     }
 
-    public void Start()
+    public List<Renderable> Renderables()
     {
-        AddBehaviour(Camera);
+        List<Renderable> rends = new List<Renderable>();
+        foreach (var obj in Objects)
+        {
+            rends.AddRange(obj.Renderables);
+        }
+        return rends;
+    }
 
-        // FLAG temporary quad for testing, remove later. Fix better world structure and add proper scene management(scene graph!?)
+    public void Start(Scene scene)
+    {
+        scene.Load(this);
 
-        quad = new Quad();
-        AddBehaviour(quad);
-        Renderables.Add(quad.Renderables[0]);
-        //Renderables.Add(quad.Renderables[1]);
-        //
+        foreach (var behaviour in _behaviours) // start behaviours
+            behaviour.Start();
+
+        foreach (var obj in _objects) // start objects
+            obj.Start();
     } 
 
     public void Update(float deltaTime)
     {
-        UpdateBehaviours(deltaTime);
+        foreach (var behaviour in _behaviours) // update behaviours
+        {
+            behaviour.Update(deltaTime);
+        }
+
+        foreach (var obj in _objects) // update objects
+        {
+            obj.Update(deltaTime);
+        }
     }
 
     public void FixedUpdate(float fixedDeltaTime)
     {
-        FixedUpdateBehaviours(fixedDeltaTime);
-    }
-
-    //update for all behaviours
-    void UpdateBehaviours(float deltaTime)
-    {
-        foreach (var behaviour in _behaviours)
-        {
-            behaviour.Update(deltaTime);
-        }
-    }
-
-    //fixed update for all behaviours
-    void FixedUpdateBehaviours(float fixedDeltaTime)
-    {
-        foreach (var behaviour in _behaviours)
+        foreach (var behaviour in _behaviours) // FixedUpdate Behaviours
         {
             behaviour.FixedUpdate(fixedDeltaTime);
         }
-    }
 
-    // adds behaviour and calls start
+        foreach (var obj in _objects) // FixedUpdate objects
+        {
+            obj.FixedUpdate(fixedDeltaTime);
+        }
+    }
+   
+    // adds behaviour, calls initialize and sets context 
     public void AddBehaviour(MonoBehaviour behaviour) 
     {
         _behaviours.Add(behaviour);
         behaviour.SetContext(_gameContext);
-        behaviour.Start();
+        behaviour.Initialize();
     }
-     
+
+    // adds objects, calls initialize and sets context
+    public void AddObject(Object obj)
+    {
+        _objects.Add(obj);
+        obj.SetContext(_gameContext);
+        obj.Initialize();
+    }
+
+    public void Clear()
+    {
+        _objects.Clear();
+        _behaviours.Clear();
+    }
+
     public void Dispose()
     {
-
+        Clear();
     }
 }
-/* TODO:
-    fix world structure and add proper scene management(scene graph)
- */

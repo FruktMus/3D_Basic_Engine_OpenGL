@@ -6,16 +6,16 @@ using OpenTK.Windowing.GraphicsLibraryFramework;
 using System.ComponentModel;
 public class Window : ISystem
 {
-    private NativeWindow _window = null!;
+    public NativeWindow NativeWindow { get; private set; } = null!;
 
     private static readonly Vector2i _windowSize = new Vector2i(1280, 720);
 
     private int _zoomLevel = 1;
     public Matrix4 projection { get; private set; }
-    public float AspectRatio => (float)_window.Size.X / _window.Size.Y;
+    public float AspectRatio => (float)NativeWindow.Size.X / NativeWindow.Size.Y;
     public bool ResizeRequest()
     {
-        return _window.Size != _state.Size;
+        return NativeWindow.Size != _state.Size;
     }
 
     public readonly struct WindowState
@@ -47,16 +47,16 @@ public class Window : ISystem
             Profile = ContextProfile.Core
         };
 
-        _window = new NativeWindow(nativeSettings);
+        NativeWindow = new NativeWindow(nativeSettings);
 
-        _window.Resize += OnResize;
-        _window.Closing += OnClosing;
+        NativeWindow.Resize += OnResize;
+        NativeWindow.Closing += OnClosing;
     }
 
     public void Update()
     {
-        _window.Context.SwapBuffers();
-        _window.ProcessEvents(0);
+        NativeWindow.Context.SwapBuffers();
+        NativeWindow.ProcessEvents(0);
     }
 
     private void OnResize(ResizeEventArgs e)
@@ -85,13 +85,13 @@ public class Window : ISystem
 
     public void Shutdown()
     {
-        _window.Close();
-        _window.Dispose();
+        NativeWindow.Close();
+        NativeWindow.Dispose();
     }
 
     public void MakeCurrent()
     {
-        _window.MakeCurrent();
+        NativeWindow.MakeCurrent();
     }
 
     public void LoadBindings()

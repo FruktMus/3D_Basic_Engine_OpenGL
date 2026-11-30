@@ -1,5 +1,6 @@
 ﻿using OpenTK.Graphics.OpenGL4;
 
+
 public class Renderer : ISystem
 {
     private readonly Window _window;
@@ -24,6 +25,9 @@ public class Renderer : ISystem
     {
         ClearScreen();
 
+        // Toggle the wireframe mode based on the camera's toggle state
+        GL.PolygonMode(TriangleFace.FrontAndBack, camera.Wireframe ? PolygonMode.Line : PolygonMode.Fill);
+
         /* foreach (var shaderGroup in renderables.ShaderGroup) ////////////// FLAG //Group renderables by shader in the future
             shader = shaderGroup.Key;
 
@@ -35,7 +39,7 @@ public class Renderer : ISystem
             //Draw Calls
          */
 
-        if (_window.ResizeRequest())// updatera projecton för denna camera
+        if (_window.ResizeRequest())// update projection for this camera
             camera.UpdateProjection(_window.AspectRatio);
 
         foreach (var renderable in renderables)
@@ -52,7 +56,7 @@ public class Renderer : ISystem
 
             renderable.Mesh.Bind();
 
-            GL.DrawElements(PrimitiveType.Triangles, renderable.Mesh.IndexCount, DrawElementsType.UnsignedInt, 0); // FLAG //Assumes the use of unsigned int and triangles
+            GL.DrawElements(renderable.Mesh.PrimitiveType, renderable.Mesh.IndexCount, DrawElementsType.UnsignedInt, 0); // FLAG //Assumes the use of unsigned int and triangles
         }
     }
 

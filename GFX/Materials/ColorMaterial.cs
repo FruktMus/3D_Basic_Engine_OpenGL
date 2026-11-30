@@ -3,7 +3,7 @@
 public class ColorMaterial : Material 
 {
     public Vector4 Color { get; set; } = Vector4.One;
-    public ColorMaterial(Shader shader) : base(shader) { } //FLAG fråga
+    public ColorMaterial(Shader shader) : base(shader) { } 
     public override void Apply()
     {
         Shader.Use();

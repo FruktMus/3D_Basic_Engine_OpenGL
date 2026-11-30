@@ -1,9 +1,7 @@
-﻿public class CubeData
+﻿public class Cube : Primitive
 {
-    public VertexData Create()
+    public override VertexData Create()
     {
-        int stride;
-
         uint[] indices =
         {
             // Back face
@@ -31,19 +29,15 @@
             1, 6, 2
         };
 
-        float[] vertices;
+        int stride = 5 * 4; // 5 floats per vertex, 4 bytes per float
 
-        VertexData.VertexAttribute[] attributes;
-
-        stride = 5 * 4; // 5 floats per vertex, 4 bytes per float
-
-        attributes = new[]
+        VertexData.VertexAttribute[] attributes = 
         {
             new VertexData.VertexAttribute(0, 3, VertexData.VertexDataType.Float, false, 0),
             new VertexData.VertexAttribute(1, 2, VertexData.VertexDataType.Float, false, 3 * 4)
         };
 
-        vertices = new float[]
+        float[] vertices =
         {
             -0.5f, -0.5f, -0.5f,     0f, 0f,
             0.5f, -0.5f, -0.5f,      1f, 0f,
@@ -58,6 +52,4 @@
 
         return new VertexData(stride, indices, vertices, attributes, OpenTK.Graphics.OpenGL4.PrimitiveType.Triangles);
     }
-
-
 }

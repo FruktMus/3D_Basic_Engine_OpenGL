@@ -13,7 +13,5 @@ class Program
 
 
 //structure plans 
-//World is more responisble for the monobehaviour more type stuff 
-//Game is more responsible for the ISystem type stuff 
  
 //need to fix ordering of systems in game loop. Eg have to shutdown renderer before window. maybe have a system manager that manages the systems and their order.

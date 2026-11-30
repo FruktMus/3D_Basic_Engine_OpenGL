@@ -39,6 +39,7 @@ public class VertexData
             switch (DataType)
             {
                 case VertexDataType.Float:
+                    
                     GL.VertexAttribPointer(
                     Location,
                     ComponentCount,
@@ -46,6 +47,7 @@ public class VertexData
                     Normalized,
                     stride,
                     Offset);
+                   
                 break;
             }
         }
@@ -58,7 +60,6 @@ public class VertexData
 }
 
 //TODO: 
-//public PrimitiveType PrimitiveType { get; } //FLAG later use public PrimitiveType PrimitiveType to render different things e.g . points, lines, triangles, trianglestrip.
-//VertexDataType. support int and potentially other attribute types
-//VertexCount calculated from vertices.length
 //Validation check that attribute offsets and component counts fit inside the stride
+//
+//VertexDataType. support int and potentially other attribute types make VertexDataType a variable in vertexdata and mesh

@@ -1,12 +1,13 @@
 ﻿public class Game
 {
-    private Window _window = new Window();
+    private readonly Window _window = new Window();
     private readonly GameLoop _gameLoop = new GameLoop();
-    private Renderer _renderer;
-    private AssetManager _assetManager = new AssetManager(); // IDisposable
-    private World _world; // IDisposable
-    private Input _inputs = new Input();
-    private GameContext _gameContext;
+    private readonly Renderer _renderer;
+    private readonly AssetManager _assetManager = new AssetManager();
+    private readonly SceneManager _sceneManager;
+    private readonly World _world; 
+    private readonly Input _inputs = new Input();
+    private readonly GameContext _gameContext;
 
     private readonly List<ISystem> _systems = new();
     
@@ -14,7 +15,8 @@
     {
         _gameContext = new GameContext(_assetManager, _inputs);
         _renderer = new Renderer(_window);
-        _world = new World(_gameContext);
+        _sceneManager = new SceneManager(_gameContext);
+        _world = _sceneManager.World;
     }
 
     public void Run()
@@ -41,29 +43,30 @@
             Console.WriteLine("Shutting down...");
             ShutDown();
         }
-
     }
 
     private void Start()
     {
         AddSystem(_window);
         AddSystem(_renderer);
-        AddSystem(_inputs);
+        _inputs.Hook(_window.NativeWindow);
 
         _assetManager.Initialize();
 
-        _world.Start();
+        _sceneManager.LoadScene(Scenes.GameScene);
     }
 
     private void Update(float deltaTime)
     {
         UpdateSystems();
         _world.Update(deltaTime);
+        _inputs.Update();
     }
 
     private void Render()
     {
-        _renderer.Render(_world.Renderables, _world.Camera);
+        if (_sceneManager.CurrentScene != null)
+            _renderer.Render(_world.Renderables(), _sceneManager.CurrentScene.Camera);
     }
 
     private void UpdateSystems()
@@ -83,7 +86,7 @@
         system.Initialize();
     }
     
-    private void ShutDown()
+    private void ShutDown() // shuts down in reverse order of creation
     {
         for (int i = _systems.Count - 1; i >= 0; i--)
             _systems[i].Shutdown();

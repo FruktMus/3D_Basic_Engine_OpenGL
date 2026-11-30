@@ -32,9 +32,9 @@ public class AssetManager : IDisposable
 
     private void LoadMeshes()
     {
-        var quadData = new QuadData();
+        var quadData = new Quad();
         Meshes.AddMesh(BuiltInMesh.BasicQuad, quadData.Create()); // basic 2d quad
-        var cubeData = new CubeData();
+        var cubeData = new Cube();
         Meshes.AddMesh(BuiltInMesh.BasicCube, cubeData.Create()); // basic 3d cube
     }
 
