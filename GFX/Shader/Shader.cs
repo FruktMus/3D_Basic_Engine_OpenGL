@@ -4,14 +4,32 @@ using OpenTK.Mathematics;
 public class Shader : IDisposable
 {
     public int Program { get; }
+    private bool _disposed = false;
+    private readonly Dictionary<string, int> _locations = new Dictionary<string, int>();
 
     public Shader(string vertexSource, string fragmentSource)
     {
-        int vertexShader = CreateShader(ShaderType.VertexShader, vertexSource);
-        int fragmentShader = CreateShader(ShaderType.FragmentShader, fragmentSource);
-        Program = CreateShaderProgram(vertexShader, fragmentShader);
-        GL.DeleteShader(vertexShader);
-        GL.DeleteShader(fragmentShader);
+        int vertexShader = 0;
+        int fragmentShader = 0;
+
+        try
+        {
+            vertexShader = CreateShader(ShaderType.VertexShader, vertexSource);
+            fragmentShader = CreateShader(ShaderType.FragmentShader, fragmentSource);
+            Program = CreateShaderProgram(vertexShader, fragmentShader);
+            GL.DeleteShader(vertexShader);
+            GL.DeleteShader(fragmentShader);
+        }
+        catch (Exception ex) 
+        {
+            if (vertexShader != 0)
+                GL.DeleteShader(vertexShader);
+            if (fragmentShader != 0)
+                GL.DeleteShader(fragmentShader);
+
+            Dispose();
+            throw new Exception("Shader constructor failed", ex);
+        }
     }
 
     private int CreateShader(ShaderType type, string source)
@@ -26,13 +44,23 @@ public class Shader : IDisposable
     private int CreateShaderProgram(int vertexShader, int fragmentShader)
     {
         int program = GL.CreateProgram();
-        GL.AttachShader(program, vertexShader);
-        GL.AttachShader(program, fragmentShader);
-        GL.LinkProgram(program);
-        CheckProgramLink(program);
-        GL.ValidateProgram(program);
 
-        return program;
+        try
+        {
+            GL.AttachShader(program, vertexShader);
+            GL.AttachShader(program, fragmentShader);
+            GL.LinkProgram(program);
+            CheckProgramLink(program);
+            GL.ValidateProgram(program);
+
+            return program;
+        }
+        catch
+        {
+            GL.DeleteProgram(program);
+            throw;
+        }
+       
     }
 
     private void CheckShaderCompile(int shader)
@@ -62,7 +90,14 @@ public class Shader : IDisposable
 
     public int UniformLoc(string name)
     {
-        int location = GL.GetUniformLocation(Program, name);
+        if (!_locations.TryGetValue(name, out var location))
+        {
+            location = GL.GetUniformLocation(Program, name);
+            _locations.Add(name, location);
+
+            if (location == -1)
+                Console.WriteLine($"Uniform '{name}' not found.");
+        }
         return location;
     }
 
@@ -109,13 +144,14 @@ public class Shader : IDisposable
 
     public void Dispose()
     {
-        GL.DeleteProgram(Program);
+        if (_disposed) 
+            return;
+
+        if (Program != 0)
+        {
+            GL.DeleteProgram(Program);
+        }
+        
+        _disposed = true;
     }
 }
-
-
-/* TODO:
-    Constructor can leak OpenGL resources. If a shader fails compilation or linking, the created shader objects and program should be deleted to avoid resource leaks.
-    Cache uniform locations to avoid repeated calls to GL.GetUniformLocation, which can be expensive.
-    Check for invalid uniform locations
-*/

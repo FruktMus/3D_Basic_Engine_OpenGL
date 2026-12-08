@@ -1,12 +1,27 @@
 ﻿public class GameScene : Scene
 {
+    private TestQuad _testQuad = new TestQuad();
+    private SceneSwitcher _sceneSwitch = new SceneSwitcher();
+
     public GameScene() : base() { }
 
-    public override void Load(World world)
+    public override void Load(World world) // load the objects to the world here
     {
         world.AddObject(Camera);
 
-        var testQuad = new TestQuad();
-        world.AddObject(testQuad);
+        world.AddObject(_testQuad);
+
+        world.AddBehaviour(_sceneSwitch);
     }
+
+    public override void Initialize(World world) // initialize objects here
+    {
+        Initialized = true;
+
+        _testQuad = new TestQuad();
+        _sceneSwitch = new SceneSwitcher();
+
+        Load(world);
+    }
+
 }

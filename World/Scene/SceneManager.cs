@@ -1,4 +1,4 @@
-﻿public class SceneManager
+﻿public class SceneManager : IDisposable
 {
     public World World { get; }
 
@@ -12,9 +12,10 @@
         RegisterScenes();
     }
 
-    private void RegisterScenes()
+    private void RegisterScenes() // register all scenes here
     {
         _scenes.Add(Scenes.GameScene, new GameScene());
+        _scenes.Add(Scenes.TestScene, new TestScene());
     }
 
     public void LoadScene(Scenes name)
@@ -28,13 +29,15 @@
 
         World.Start(scene);
     }
+
+    public void Dispose()
+    {
+        World.Dispose();
+    }
 }
-public enum Scenes
+public enum Scenes // add scenes here
 {
     GameScene,
+    TestScene,
 }
-
-/* TODO:
-    fix a way to start a scene from a game script, maybe add scenemanager in some context
-*/
    

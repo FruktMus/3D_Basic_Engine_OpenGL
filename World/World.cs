@@ -22,7 +22,12 @@
 
     public void Start(Scene scene)
     {
-        scene.Load(this);
+        if (scene.Initialized) // checks wether the scene has been loaded
+        {
+            scene.Load(this);
+            return;
+        }
+        scene.Initialize(this);
 
         foreach (var behaviour in _behaviours) // start behaviours
             behaviour.Start();
@@ -33,15 +38,16 @@
 
     public void Update(float deltaTime)
     {
-        foreach (var behaviour in _behaviours) // update behaviours
+        for (int i = 0; i < _behaviours.Count; i++)
         {
-            behaviour.Update(deltaTime);
+            _behaviours[i].Update(deltaTime);
         }
 
-        foreach (var obj in _objects) // update objects
+        for (int i = 0; i < _objects.Count; i++)
         {
-            obj.Update(deltaTime);
+            _objects[i].Update(deltaTime);
         }
+
     }
 
     public void FixedUpdate(float fixedDeltaTime)
@@ -62,7 +68,6 @@
     {
         _behaviours.Add(behaviour);
         behaviour.SetContext(_gameContext);
-        behaviour.Initialize();
     }
 
     // adds objects, calls initialize and sets context
@@ -70,7 +75,6 @@
     {
         _objects.Add(obj);
         obj.SetContext(_gameContext);
-        obj.Initialize();
     }
 
     public void Clear()

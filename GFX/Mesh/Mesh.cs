@@ -58,10 +58,10 @@ public class Mesh : IDisposable
 
             GL.BindVertexArray(0);
         }
-        catch
+        catch (Exception ex) 
         {
             Dispose();
-            throw;
+            throw new Exception("Mesh constructor failed", ex);
         }
     }
 

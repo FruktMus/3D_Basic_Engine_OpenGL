@@ -5,13 +5,20 @@ class Program
 {
     static void Main()
     {
-        Game game = new Game();
-        game.Run();
+        Engine engine = new Engine();
+        engine.Run();
     } 
 }
 
+//plans 
+//fix ordering of systems in game loop. Eg have to shutdown renderer before window. maybe have a system manager that manages the systems and their order.
 
 
-//structure plans 
- 
-//need to fix ordering of systems in game loop. Eg have to shutdown renderer before window. maybe have a system manager that manages the systems and their order.
+/* TODO:
+    transforms child thing,
+    textures :(,
+    3d assets,
+    animations >:(,
+    worker threads,
+    Transparancy
+ */

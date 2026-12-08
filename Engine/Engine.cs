@@ -1,4 +1,4 @@
-﻿public class Game
+﻿public class Engine
 {
     private readonly Window _window = new Window();
     private readonly GameLoop _gameLoop = new GameLoop();
@@ -11,11 +11,11 @@
 
     private readonly List<ISystem> _systems = new();
     
-    public Game()
+    public Engine()
     {
         _gameContext = new GameContext(_assetManager, _inputs);
         _renderer = new Renderer(_window);
-        _sceneManager = new SceneManager(_gameContext);
+        _sceneManager = _gameContext.SceneManager;
         _world = _sceneManager.World;
     }
 
@@ -53,7 +53,7 @@
 
         _assetManager.Initialize();
 
-        _sceneManager.LoadScene(Scenes.GameScene);
+        _sceneManager.LoadScene(Scenes.GameScene); //Starting scene
     }
 
     private void Update(float deltaTime)
@@ -77,6 +77,9 @@
 
     private void FixedUpdate(float fixedDeltaTime)
     {
+        foreach (var system in _systems)
+            system.FixedUpdate();
+
         _world.FixedUpdate(fixedDeltaTime);
     }
 
@@ -91,7 +94,7 @@
         for (int i = _systems.Count - 1; i >= 0; i--)
             _systems[i].Shutdown();
         
-        _world.Dispose();
+        _sceneManager.Dispose();
         _assetManager.Dispose();
     }
 
