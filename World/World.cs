@@ -9,16 +9,30 @@
     {
         _gameContext = context;
     }
-
-    public List<Renderable> Renderables()
+    /*
+    public Dictionary<Shader, List<Renderable>> Renderables()
     {
-        List<Renderable> rends = new List<Renderable>();
+        RenderGroup renderGroup = _gameContext.SceneManager.CurrentScene.RenderGroup;
+
+
+        Dictionary<Shader, List<Renderable>> rends = new ();
         foreach (var obj in Objects)
         {
-            rends.AddRange(obj.Renderables);
+            foreach (var renderable in obj.Renderables)
+            {
+                Shader shader = renderable.Material.Shader;
+                if (!rends.TryGetValue(shader, out var list))
+                {
+                    list = new List<Renderable>();
+                    rends[shader] = list;
+                }
+                    
+                list.Add(renderable);
+            }
+            
         }
         return rends;
-    }
+    }*/
 
     public void Start(Scene scene)
     {

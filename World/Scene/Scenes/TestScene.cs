@@ -1,6 +1,6 @@
 ﻿public class TestScene : Scene
 {
-    public TestScene() : base() { }
+    public TestScene(RenderGroup renderGroup) : base(renderGroup) { }
 
     private TestQuad _testQuad = new TestQuad();
     private SceneSwitcher _sceneSwitch = new SceneSwitcher();

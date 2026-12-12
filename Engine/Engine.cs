@@ -66,7 +66,7 @@
     private void Render()
     {
         if (_sceneManager.CurrentScene != null)
-            _renderer.Render(_world.Renderables(), _sceneManager.CurrentScene.Camera);
+            _renderer.Render(_sceneManager.CurrentScene.RenderGroup.Groups, _sceneManager.CurrentScene.Camera); //_renderer.Render(_world.Renderables(), _sceneManager.CurrentScene.Camera);
     }
 
     private void UpdateSystems()

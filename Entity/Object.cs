@@ -1,7 +1,11 @@
 ﻿public abstract class Object : MonoBehaviour
 {
     public Transform Transform { get; }
-    public List<Renderable> Renderables { get; private set; } = new List<Renderable>();
+
+    protected void AddRenderable(Renderable renderable)
+    {
+        SceneManager.CurrentScene?.RenderGroup.AddRenderables(renderable);
+    }
 
     protected Object() 
     {

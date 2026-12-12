@@ -15,7 +15,11 @@ public class TestQuad : Object
         ColorMaterial material = new ColorMaterial(shader);
         material.Color = new Vector4(Color.Green.R, Color.Green.G, Color.Green.B, Color.Green.A);
 
-        Renderables.Add(new Renderable(AssetManager.Meshes.GetMesh(BuiltInMesh.BasicCube), material, Transform));
+        AddRenderable(
+            new Renderable(AssetManager.Meshes.GetMesh(BuiltInMesh.BasicCube), 
+            material, 
+            Transform
+        ));
 
 
         /*
@@ -26,7 +30,11 @@ public class TestQuad : Object
         ColorMaterial material2 = new ColorMaterial(shader);
         material2.Color = new Vector4(Color.Red.R, Color.Red.G, Color.Red.B, Color.Red.A);
 
-        Renderables.Add(new Renderable(AssetManager.Meshes.GetMesh(BuiltInMesh.BasicQuad), material2, _transform2));
+        AddRenderable(
+            new Renderable(AssetManager.Meshes.GetMesh(BuiltInMesh.BasicQuad),
+            material2,
+            _transform2
+        ));
 
 
         _transform2.SetParent(Transform);*/

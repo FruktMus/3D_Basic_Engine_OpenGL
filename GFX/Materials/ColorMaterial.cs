@@ -6,7 +6,6 @@ public class ColorMaterial : Material
     public ColorMaterial(Shader shader) : base(shader) { } 
     public override void Apply()
     {
-        Shader.Use();
         Shader.UniformVec4("uColor", Color);
         Shader.UniformBool("uUseTexture", false);
     }

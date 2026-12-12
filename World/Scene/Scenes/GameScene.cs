@@ -3,7 +3,7 @@
     private TestQuad _testQuad = new TestQuad();
     private SceneSwitcher _sceneSwitch = new SceneSwitcher();
 
-    public GameScene() : base() { }
+    public GameScene(RenderGroup renderGroup) : base(renderGroup) { }
 
     public override void Load(World world) // load the objects to the world here
     {

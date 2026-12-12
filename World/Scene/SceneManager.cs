@@ -1,7 +1,6 @@
 ﻿public class SceneManager : IDisposable
 {
     public World World { get; }
-
     public Scene? CurrentScene { get; private set; }
     private readonly Dictionary<Scenes, Scene> _scenes = new Dictionary<Scenes, Scene>();
 
@@ -14,8 +13,8 @@
 
     private void RegisterScenes() // register all scenes here
     {
-        _scenes.Add(Scenes.GameScene, new GameScene());
-        _scenes.Add(Scenes.TestScene, new TestScene());
+        _scenes.Add(Scenes.GameScene, new GameScene(new RenderGroup()));
+        _scenes.Add(Scenes.TestScene, new TestScene(new RenderGroup()));
     }
 
     public void LoadScene(Scenes name)

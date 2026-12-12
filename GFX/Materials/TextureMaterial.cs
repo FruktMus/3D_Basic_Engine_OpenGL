@@ -13,7 +13,6 @@ public class TextureMaterial : Material //FLAG fortsätt här
 
     public override void Apply()
     {
-        Shader.Use();
         Shader.UniformInt("uTexture", Texture);
         Shader.UniformVec4("uColor", Color);
         Shader.UniformBool("uUseTexture", true);
