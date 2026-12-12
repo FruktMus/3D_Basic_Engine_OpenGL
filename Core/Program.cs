@@ -15,10 +15,10 @@ class Program
 
 
 /* TODO:
-    transforms child thing,
     textures :(,
     3d assets,
     animations >:(,
     worker threads,
-    Transparancy
+    Transparancy,
+    group by shadergroup in renderer
  */

@@ -5,7 +5,8 @@ public class TestQuad : Object
 {
     public override void Start()
     {
-        Transform.Position = new Vector3(0, 0, 2f);
+        Transform.Position = new Vector3(0, 0, -5f);
+        Transform.Scale = new Vector3(2f, 2f, 2f);
         Transform.Rotation = new Vector3(0, -45f, 0);
         Transform.UpdateMatrix();
 
@@ -17,30 +18,27 @@ public class TestQuad : Object
         Renderables.Add(new Renderable(AssetManager.Meshes.GetMesh(BuiltInMesh.BasicCube), material, Transform));
 
 
-
-        //Renderables.Add(new Renderable(AssetManager.Meshes.GetMesh(BuiltInMesh.BasicQuad), material, Transform));
-
         /*
-        _transform2.Position = new Vector3(0, 0, 2f);
-        _transform2.Rotation = new Vector3(0, 45f, 0);
+        _transform2.Position = new Vector3(1f, 0f, 0f);
+        _transform2.Rotation = new Vector3(0f, 0f, 0f);
         _transform2.UpdateMatrix();
 
         ColorMaterial material2 = new ColorMaterial(shader);
         material2.Color = new Vector4(Color.Red.R, Color.Red.G, Color.Red.B, Color.Red.A);
 
-        Renderables.Add(new Renderable(AssetManager.Meshes.GetMesh(BuiltInMesh.BasicQuad), material2, _transform2)); */
+        Renderables.Add(new Renderable(AssetManager.Meshes.GetMesh(BuiltInMesh.BasicQuad), material2, _transform2));
 
 
+        _transform2.SetParent(Transform);*/
     }
 
     public override void Update(float deltaTime)
     {
         
-        Transform.Rotation += new Vector3(45f * deltaTime, 45f * deltaTime, 0);
-        Transform.Position += new Vector3(0, 0, 1f * deltaTime);
+        Transform.Rotation += new Vector3(45f * deltaTime, 45f * deltaTime, 45f * deltaTime);
+        //Transform.Position += new Vector3(0, 0, -1f * deltaTime);
         Transform.UpdateMatrix();
-        
-        
+
         /*
         _transform2.Rotation += new Vector3(45f * deltaTime, 45f * deltaTime, 0);
         _transform2.UpdateMatrix();*/

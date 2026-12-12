@@ -2,51 +2,118 @@
 
 public class Transform
 {
-    //public Transform Parent { get; set; }
-    //public List<Transform> Children { get; set; } = new List<Transform>(); 
-    //public Matrix4 LocalMatrix { get; private set; } = Matrix4.Identity; // expand on this later for transform hierarchy 
+    public Transform? Parent { get; private set; }  
+    private readonly List<Transform> _children = new();
+    public IReadOnlyList<Transform> Children => _children;
+
+    private Vector3 _localPosition = Vector3.Zero;
+    private Quaternion _localRotation = Quaternion.Identity;
+    private Vector3 _localRotationEuler = Vector3.Zero;
+    private Vector3 _localScale = Vector3.One; 
 
     public Matrix4 Matrix { get; private set; } = Matrix4.Identity;
-    private Vector3 _position = Vector3.Zero;
-    private Quaternion _rotation = Quaternion.Identity;
-    private Vector3 _scale = Vector3.One;
+    private Vector3 _position = Vector3.Zero; 
+    private Quaternion _rotation = Quaternion.Identity; 
+    private Vector3 _rotationEuler = Vector3.Zero;
 
     private bool _isDirty = true;
-    private Vector3 _rotationEuler;
     private const float degToRad = MathF.PI / 180f;
 
     public Vector3 Position
     {
-        get => _position;
+        get => _localPosition;
         set
         {
-            _position = value;
-            _isDirty = true;
+            _localPosition = value;
+
+            MarkDirty();
         }
     }
 
     public Vector3 Rotation
     {
-        get => _rotationEuler;
+        get => _localRotationEuler;
         set
         {
-            _rotationEuler = value;
-            
-            Vector3 radians = _rotationEuler * degToRad;
+            _localRotationEuler = value;
 
-            _rotation = Quaternion.FromEulerAngles(radians);  // creates a quaternion with yaw(x), pitch(y), roll(z) in radians
+            Vector3 radians = _localRotationEuler * degToRad;
 
-            _isDirty = true;
+            _localRotation = Quaternion.FromEulerAngles(radians);  // creates a quaternion with yaw(x), pitch(y), roll(z) in radians
+
+            MarkDirty();
         }
     }
     
     public Vector3 Scale
     {
-        get => _scale;
+        get => _localScale;
         set
         {
-            _scale = value;
-            _isDirty = true;
+            _localScale = value;
+            MarkDirty();
+        }
+    }
+    public Vector3 GlobalPosition
+    {
+        get
+        {
+            UpdateMatrix();
+            return _position;
+        }
+        set
+        {
+            if (Parent != null)
+            {
+                Parent.UpdateMatrix();
+
+                Matrix4 parentMatrix = Parent.Matrix;
+
+                float determinant = parentMatrix.Determinant;
+
+                if (MathF.Abs(determinant) < 1e-6f)
+                    throw new InvalidOperationException(
+                        "Parent matrix is not invertible."
+                    );
+
+                Matrix4 inverseParent = Matrix4.Invert(parentMatrix);
+
+                _localPosition = Vector3.TransformPosition(
+                    value,
+                    inverseParent
+                );
+            }
+            else 
+                _localPosition = value;
+           
+            MarkDirty();
+        }
+    }
+
+    public Vector3 GlobalRotation // have to double check if the resulting orientation is correct
+    {
+        get
+        {
+            UpdateMatrix();
+            return _rotationEuler;
+        }
+        set
+        {
+            Quaternion desiredRotation = Quaternion.FromEulerAngles(value * degToRad);
+
+            if (Parent != null)
+            {
+                Parent.UpdateMatrix();
+
+                _localRotation =
+                    Quaternion.Invert(Parent._rotation) * desiredRotation;
+            }
+            else
+                _localRotation = desiredRotation;
+
+            _localRotationEuler = _localRotation.ToEulerAngles() / degToRad;
+
+            MarkDirty();
         }
     }
 
@@ -55,20 +122,71 @@ public class Transform
         if (!_isDirty)
             return;
 
-        Matrix = 
-            Matrix4.CreateScale(_scale) *
-            Matrix4.CreateFromQuaternion(_rotation) *
-            Matrix4.CreateTranslation(_position);
+        Matrix4 localMatrix =
+            Matrix4.CreateScale(_localScale) *
+            Matrix4.CreateFromQuaternion(_localRotation) *
+            Matrix4.CreateTranslation(_localPosition);
+
+        if (Parent != null)
+        {
+            Parent.UpdateMatrix();
+
+            Matrix = localMatrix * Parent.Matrix;
+        }
+        else
+        {
+            Matrix = localMatrix;
+        }
+
+        _position = new Vector3(
+            Matrix.M41, 
+            Matrix.M42, 
+            Matrix.M43
+        );
+
+        _rotation = Parent == null
+            ? _localRotation
+            : Parent._rotation * _localRotation;
+
+        _rotationEuler = _rotation.ToEulerAngles() / degToRad;
 
         _isDirty = false;
     }
 
+    public void MarkDirty()
+    {
+        _isDirty = true;
+
+        foreach (var child in Children)
+            child.MarkDirty();
+    }
+
+    public void SetParent(Transform? parent)
+    {
+        if (parent == Parent)
+            return;
+
+        for (Transform? current = parent; current != null; current = current.Parent)
+        {
+            if (current == this)
+                throw new InvalidOperationException("Circular hierarchy detected");
+        }
+
+        Parent?._children.Remove(this);
+
+        Parent = parent;
+
+        Parent?._children.Add(this);
+
+        MarkDirty();
+    }
 
     public Vector3 Forward()
     {
+        UpdateMatrix();
         Vector3 forward = Vector3.Transform
         (
-            Vector3.UnitZ,
+            -Vector3.UnitZ,
             _rotation
         );
         return forward;
@@ -76,6 +194,7 @@ public class Transform
 
     public Vector3 Right()
     {
+        UpdateMatrix();
         Vector3 right = Vector3.Transform
         (
             Vector3.UnitX,
@@ -86,6 +205,7 @@ public class Transform
 
     public Vector3 Up()
     {
+        UpdateMatrix();
         Vector3 up = Vector3.Transform
         (
             Vector3.UnitY,
