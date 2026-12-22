@@ -20,6 +20,7 @@ public class TestQuad : Object
             material, 
             Transform
         ));
+        
 
 
         /*
@@ -44,7 +45,7 @@ public class TestQuad : Object
     {
         
         Transform.Rotation += new Vector3(45f * deltaTime, 45f * deltaTime, 45f * deltaTime);
-        //Transform.Position += new Vector3(0, 0, -1f * deltaTime);
+        Transform.Position += new Vector3(0, 0, -1f * deltaTime);
         Transform.UpdateMatrix();
 
         /*

@@ -7,6 +7,7 @@ public class Mesh : IDisposable
     private int _ebo { get; }
     public int IndexCount { get; }
     public PrimitiveType PrimitiveType { get; }
+    public DrawElementsType DrawElementsType { get; }
 
     public Mesh(VertexData data)
     {
@@ -42,6 +43,8 @@ public class Mesh : IDisposable
 
             IndexCount = data.Indices.Length;
 
+            DrawElementsType = data.DrawElementsType;
+
 
             //vertex attrib pointers:
             /*Exempel
@@ -70,6 +73,16 @@ public class Mesh : IDisposable
         GL.BindVertexArray(_vao);
     }
 
+    public void Draw()
+    {
+        GL.DrawElements(
+            PrimitiveType,
+            IndexCount,
+            DrawElementsType,
+            0
+        );
+    }
+
     public void Dispose()
     {
         GL.DeleteVertexArray(_vao);
@@ -79,7 +92,37 @@ public class Mesh : IDisposable
 
 }
 
-/*TODO:
-    if Atttrib.configure throws exception, dispose of the mesh and throw exception. 
-    Allow Dynamic draw. Maybe inside data.
+/*TODO: 
+ * Allow Dynamic draw. Maybe inside data.
+ * 
+ * 
+ * 
+ * one transform per object. List of transforms per instance renderable.   with attribdivisor we can change layout each object using subbufferdata. Ex having transform on layout because it changes each object(aModel)
+ *  
 */
+/*
+            #version 330 core
+                
+            layout (location = 0) in vec3 aPosition;
+            layout (location = 1) in vec2 aUv;
+            layout (location = 2) in mat4 aModel;
+            layout (location = 3) in vec2 aInstanceUv;
+
+
+            uniform mat4 uProjection;
+            uniform mat4 uView;
+
+            uniform vec4 uColor;
+            uniform vec2 uTileUvSize;
+
+            out vec4 vColor;
+            out vec2 vUv; // pass texture coords to fragment shader
+            
+            void main()
+            {
+                gl_Position = uProjection * uView * aModel * vec4(aPosition, 0.0, 1.0);   
+                vColor = uColor;         
+
+                vUv = aInstanceUv + aUv * uTileUvSize; // texture coordinates from vbo 
+            }
+ */

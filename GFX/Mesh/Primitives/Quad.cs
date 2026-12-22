@@ -1,4 +1,6 @@
-﻿public class Quad : Primitive
+﻿using OpenTK.Graphics.OpenGL4;
+
+public class Quad : Primitive
 { 
     public override VertexData Create()
     {
@@ -12,8 +14,8 @@
 
         VertexData.VertexAttribute[] attributes = new[]
         {
-            new VertexData.VertexAttribute(0, 3, VertexData.VertexDataType.Float, false, 0),
-            new VertexData.VertexAttribute(1, 2, VertexData.VertexDataType.Float, false, 3 * 4)
+            new VertexData.VertexAttribute(0, 3, VertexAttribPointerType.Float, false, 0, 0),
+            new VertexData.VertexAttribute(1, 2, VertexAttribPointerType.Float, false, 3 * 4, 0)
         };
 
         float[] vertices = 
@@ -24,6 +26,6 @@
             -0.5f, 0.5f, 0f,      0f, 1f
         };
 
-        return new VertexData(stride, indices, vertices, attributes, OpenTK.Graphics.OpenGL4.PrimitiveType.Triangles);
+        return new VertexData(stride, indices, vertices, attributes, PrimitiveType.Triangles, DrawElementsType.UnsignedInt);
     }
 }

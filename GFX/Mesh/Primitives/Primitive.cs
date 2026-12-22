@@ -2,4 +2,3 @@
 {
     public abstract VertexData Create();
 }
-

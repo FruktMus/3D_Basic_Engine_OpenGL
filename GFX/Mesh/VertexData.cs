@@ -7,13 +7,15 @@ public class VertexData
     public float[] Vertices { get; }
     public VertexAttribute[] Attributes { get; }
     public PrimitiveType PrimitiveType { get; }
+    public DrawElementsType DrawElementsType { get; }
 
     public VertexData(
         int stride,
         uint[] indices, 
         float[] vertices,
         VertexAttribute[] attributes,
-        PrimitiveType primitiveType
+        PrimitiveType primitiveType,
+        DrawElementsType drawElementsType
     ) 
     {
         Stride = stride;
@@ -21,45 +23,43 @@ public class VertexData
         Vertices = vertices;
         Attributes = attributes;
         PrimitiveType = primitiveType;
+        DrawElementsType = drawElementsType;
     }
 
     public readonly record struct VertexAttribute
     (
         int Location,
         int ComponentCount,
-        VertexDataType DataType,
+        VertexAttribPointerType DataType, 
         bool Normalized,
-        int Offset
+        int Offset,
+        int DivisorType
     )
     {
         public void Configure(int stride)
         {
             GL.EnableVertexAttribArray(Location);
+ 
+            GL.VertexAttribPointer(
+                Location,
+                ComponentCount,
+                DataType,
+                Normalized,
+                stride,
+                Offset
+            );
 
-            switch (DataType)
-            {
-                case VertexDataType.Float:
-                    
-                    GL.VertexAttribPointer(
-                    Location,
-                    ComponentCount,
-                    VertexAttribPointerType.Float,
-                    Normalized,
-                    stride,
-                    Offset);
-                   
-                break;
-            }
+            GL.VertexAttribDivisor(
+                Location, 
+                DivisorType
+            );
+            
         }
-    }
-
-    public enum VertexDataType
-    {
-        Float
     }
 }
 
 //TODO: 
 //Validation check that attribute offsets and component counts fit inside the stride
 //
-//VertexDataType. support int and potentially other attribute types make VertexDataType a variable in vertexdata and mesh
+//Does not currently allow GL.VertexAttribIPointer for ex ivec or uvec. Fix in configure.
+//

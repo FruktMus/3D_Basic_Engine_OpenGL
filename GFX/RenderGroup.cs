@@ -1,29 +1,37 @@
 ﻿public class RenderGroup
 {
-    public readonly Dictionary<Shader, List<Renderable>> Groups = new();
+    public readonly Dictionary<Shader, Dictionary<Material, Dictionary<Mesh, List<Renderable>>>> Groups = new ();
 
     public void AddRenderables(List<Renderable> renderables)
     {
         foreach (var renderable in renderables)
         {
-            Shader shader = renderable.Material.Shader;
-            if (!Groups.TryGetValue(shader, out var list))
-            {
-                list = new List<Renderable>();
-                Groups[shader] = list;
-            }
-
-            list.Add(renderable);
+            AddRenderables(renderable);
         }
     }
 
     public void AddRenderables(Renderable renderable)
     {
-        Shader shader = renderable.Material.Shader;
-        if (!Groups.TryGetValue(shader, out var list))
+        Material material = renderable.Material;
+        Shader shader = material.Shader;
+        Mesh mesh = renderable.Mesh;
+
+        if (!Groups.TryGetValue(shader, out var materialGroup))
+        {
+            materialGroup = new Dictionary<Material, Dictionary<Mesh, List<Renderable>>>();
+            Groups[shader] = materialGroup;
+        }
+
+        if (!materialGroup.TryGetValue(material, out var meshGroup))
+        {
+            meshGroup = new Dictionary<Mesh, List<Renderable>>();
+            materialGroup[material] = meshGroup;
+        }
+
+        if (!meshGroup.TryGetValue(mesh, out var list))
         {
             list = new List<Renderable>();
-            Groups[shader] = list;
+            meshGroup[mesh] = list;
         }
 
         list.Add(renderable);

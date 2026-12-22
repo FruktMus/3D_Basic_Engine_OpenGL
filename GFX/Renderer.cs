@@ -1,10 +1,8 @@
 ﻿using OpenTK.Graphics.OpenGL4;
 
-
 public class Renderer : ISystem
 {
     private readonly Window _window;
-    public ShaderManager Shaders { get; private set; } = new ShaderManager();
 
     public Renderer(Window window)
     {
@@ -21,7 +19,7 @@ public class Renderer : ISystem
         GL.DepthFunc(DepthFunction.Less);
     }
 
-    public void Render(Dictionary<Shader, List<Renderable>> renderables, Camera camera) 
+    public void Render(Dictionary<Shader, Dictionary<Material, Dictionary<Mesh, List<Renderable>>>> rendGroup, Camera camera) 
     {
         ClearScreen();
 
@@ -31,28 +29,27 @@ public class Renderer : ISystem
         if (_window.ResizeRequest())// update projection for this camera
             camera.UpdateProjection(_window.AspectRatio);
 
-        foreach (var (shader, objects) in renderables)
+        foreach (var (shader, materialGroup) in rendGroup) // shader grouping 
         {
             shader.Use();
             shader.UniformMat4("uView", camera.view);
             shader.UniformMat4("uProjection", camera.projection);
 
-            foreach (var renderable in objects)
+            foreach (var (material, meshGroup) in materialGroup) // material grouping
             {
-                var material = renderable.Material;
+                material.Apply();//add a dirty / check if state changes occured to skip unnecessary changes
 
-                material.Apply();
+                foreach (var (mesh, renderables) in meshGroup) // mesh grouping
+                {
+                    mesh.Bind();
 
-                shader.UniformMat4("uModel", renderable.Transform.Matrix);
+                    foreach (var renderable in renderables)
+                    {
+                        shader.UniformMat4("uModel", renderable.Transform.Matrix);
 
-                renderable.Mesh.Bind();
-
-                GL.DrawElements(
-                    renderable.Mesh.PrimitiveType, 
-                    renderable.Mesh.IndexCount, 
-                    DrawElementsType.UnsignedInt, 
-                    0
-                ); // FLAG //Assumes the use of unsigned int
+                        mesh.Draw(); 
+                    }
+                }
             }
         }
     }
@@ -70,9 +67,7 @@ public class Renderer : ISystem
 }
 
 /* TODO
-    Material grouping
     transparant objects render que
-    mesh grouping
     intanced rendering
-    Fix the FLAG 
+    add state change check for material
  */
